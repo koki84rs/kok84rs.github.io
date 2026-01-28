@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>さんすうドリル - 小学1〜6年生</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: white;
+      font-size: 2rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      margin-bottom: 20px;
+    }
+
+    /* 学年選択画面 */
+    .grade-select h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+      font-size: 1.3rem;
+    }
+
+    .grade-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .grade-btn {
+      padding: 20px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: bold;
+      color: white;
+    }
+
+    .grade-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    }
+
+    .grade-btn.grade-1 { background: linear-gradient(135deg, #FF6B6B, #FF8E8E); }
+    .grade-btn.grade-2 { background: linear-gradient(135deg, #4ECDC4, #6EE7DE); }
+    .grade-btn.grade-3 { background: linear-gradient(135deg, #45B7D1, #65D7F1); }
+    .grade-btn.grade-4 { background: linear-gradient(135deg, #96CEB4, #B6EECA); }
+    .grade-btn.grade-5 { background: linear-gradient(135deg, #DDA0DD, #FDBFFD); }
+    .grade-btn.grade-6 { background: linear-gradient(135deg, #F39C12, #F5B642); }
+
+    /* 問題タイプ選択 */
+    .type-select {
+      display: none;
+    }
+
+    .type-select h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .type-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .type-btn {
+      padding: 15px 20px;
+      font-size: 1.1rem;
+      border: 2px solid #667eea;
+      border-radius: 10px;
+      background: white;
+      color: #667eea;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .type-btn:hover {
+      background: #667eea;
+      color: white;
+    }
+
+    .back-btn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      background: #ccc;
+      color: #333;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .back-btn:hover {
+      background: #bbb;
+    }
+
+    /* 問題画面 */
+    .quiz-area {
+      display: none;
+    }
+
+    .score-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding: 10px 15px;
+      background: #f8f9fa;
+      border-radius: 10px;
+    }
+
+    .score-bar span {
+      font-weight: bold;
+      color: #333;
+    }
+
+    .question-number {
+      color: #667eea;
+    }
+
+    .correct-count {
+      color: #28a745;
+    }
+
+    .question-box {
+      text-align: center;
+      padding: 30px;
+      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+      border-radius: 15px;
+      margin-bottom: 20px;
+    }
+
+    .question-text {
+      font-size: 2.5rem;
+      color: #333;
+      font-weight: bold;
+    }
+
+    .question-text.small {
+      font-size: 1.8rem;
+    }
+
+    .answer-input {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.5rem;
+      text-align: center;
+      border: 3px solid #ddd;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      transition: border-color 0.3s;
+    }
+
+    .answer-input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.3rem;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.2s;
+    }
+
+    .submit-btn:hover {
+      transform: scale(1.02);
+    }
+
+    .submit-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* フィードバック */
+    .feedback {
+      text-align: center;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 15px;
+      display: none;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .feedback.correct {
+      background: #d4edda;
+      color: #155724;
+      display: block;
+    }
+
+    .feedback.incorrect {
+      background: #f8d7da;
+      color: #721c24;
+      display: block;
+    }
+
+    /* 結果画面 */
+    .result-area {
+      display: none;
+      text-align: center;
+    }
+
+    .result-area h2 {
+      font-size: 1.5rem;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .result-score {
+      font-size: 4rem;
+      font-weight: bold;
+      color: #667eea;
+      margin-bottom: 10px;
+    }
+
+    .result-message {
+      font-size: 1.3rem;
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    .result-stars {
+      font-size: 3rem;
+      margin-bottom: 20px;
+    }
+
+    .retry-btn, .home-btn {
+      padding: 15px 30px;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin: 5px;
+      font-weight: bold;
+    }
+
+    .retry-btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+
+    .home-btn {
+      background: #f8f9fa;
+      color: #333;
+      border: 2px solid #ddd;
+    }
+
+    /* 分数表示用 */
+    .fraction {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 5px;
+    }
+
+    .fraction-numerator {
+      border-bottom: 2px solid #333;
+      padding: 0 5px;
+    }
+
+    .fraction-denominator {
+      padding: 0 5px;
+    }
+
+    /* 分数入力用 */
+    .fraction-input-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .fraction-input-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .fraction-input {
+      width: 80px;
+      padding: 10px;
+      font-size: 1.3rem;
+      text-align: center;
+      border: 3px solid #ddd;
+      border-radius: 8px;
+    }
+
+    .fraction-input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .fraction-line {
+      width: 80px;
+      height: 3px;
+      background: #333;
+      margin: 5px 0;
+    }
+
+    .whole-number-input {
+      width: 80px;
+      padding: 10px;
+      font-size: 1.3rem;
+      text-align: center;
+      border: 3px solid #ddd;
+      border-radius: 8px;
+    }
+
+    /* レスポンシブ */
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .question-text {
+        font-size: 2rem;
+      }
+
+      .question-text.small {
+        font-size: 1.4rem;
+      }
+
+      .grade-btn {
+        padding: 15px;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>さんすうドリル</h1>
+
+    <!-- 学年選択画面 -->
+    <div class="card grade-select" id="gradeSelect">
+      <h2>学年をえらんでね</h2>
+      <div class="grade-buttons">
+        <button class="grade-btn grade-1" onclick="selectGrade(1)">1ねんせい</button>
+        <button class="grade-btn grade-2" onclick="selectGrade(2)">2年生</button>
+        <button class="grade-btn grade-3" onclick="selectGrade(3)">3年生</button>
+        <button class="grade-btn grade-4" onclick="selectGrade(4)">4年生</button>
+        <button class="grade-btn grade-5" onclick="selectGrade(5)">5年生</button>
+        <button class="grade-btn grade-6" onclick="selectGrade(6)">6年生</button>
+      </div>
+    </div>
+
+    <!-- 問題タイプ選択画面 -->
+    <div class="card type-select" id="typeSelect">
+      <h2 id="gradeTitle">1年生</h2>
+      <div class="type-buttons" id="typeButtons">
+        <!-- 動的に生成 -->
+      </div>
+      <button class="back-btn" onclick="backToGrade()">もどる</button>
+    </div>
+
+    <!-- 問題画面 -->
+    <div class="card quiz-area" id="quizArea">
+      <div class="score-bar">
+        <span class="question-number">もんだい <span id="currentQ">1</span> / <span id="totalQ">10</span></span>
+        <span class="correct-count">せいかい: <span id="correctCount">0</span></span>
+      </div>
+
+      <div class="question-box">
+        <div class="question-text" id="questionText">5 + 3 = ?</div>
+      </div>
+
+      <!-- 通常の入力 -->
+      <div id="normalInput">
+        <input type="number" class="answer-input" id="answerInput" placeholder="こたえをいれてね">
+      </div>
+
+      <!-- 分数入力 -->
+      <div id="fractionInput" style="display: none;">
+        <div class="fraction-input-wrapper">
+          <div class="fraction-input-box">
+            <input type="number" class="fraction-input" id="numeratorInput" placeholder="分子">
+            <div class="fraction-line"></div>
+            <input type="number" class="fraction-input" id="denominatorInput" placeholder="分母">
+          </div>
+        </div>
+      </div>
+
+      <button class="submit-btn" id="submitBtn" onclick="checkAnswer()">こたえあわせ</button>
+
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <!-- 結果画面 -->
+    <div class="card result-area" id="resultArea">
+      <h2>けっか</h2>
+      <div class="result-stars" id="resultStars"></div>
+      <div class="result-score"><span id="finalScore">0</span> / <span id="finalTotal">10</span></div>
+      <div class="result-message" id="resultMessage">がんばったね！</div>
+      <button class="retry-btn" onclick="retry()">もういちど</button>
+      <button class="home-btn" onclick="backToHome()">学年えらびにもどる</button>
+    </div>
+  </div>
+
+  <script>
+    // 問題タイプの定義
+    const problemTypes = {
+      1: [
+        { id: 'add1', name: 'たしざん（かんたん）', desc: '1〜10のたしざん' },
+        { id: 'sub1', name: 'ひきざん（かんたん）', desc: '1〜10のひきざん' },
+        { id: 'add2', name: 'たしざん（くりあがり）', desc: 'くりあがりのあるたしざん' },
+        { id: 'sub2', name: 'ひきざん（くりさがり）', desc: 'くりさがりのあるひきざん' }
+      ],
+      2: [
+        { id: 'mult', name: 'かけざん（九九）', desc: '1〜9のかけざん' },
+        { id: 'add3', name: 'たしざん（2けた）', desc: '2けたのたしざん' },
+        { id: 'sub3', name: 'ひきざん（2けた）', desc: '2けたのひきざん' }
+      ],
+      3: [
+        { id: 'div1', name: 'わりざん（かんたん）', desc: 'かんたんなわりざん' },
+        { id: 'mult2', name: 'かけざん（2けた）', desc: '2けた×1けた' },
+        { id: 'add4', name: 'たしざん（3けた）', desc: '3けたのたしざん' }
+      ],
+      4: [
+        { id: 'div2', name: 'わりざん（2けた）', desc: '2けた÷1けた' },
+        { id: 'mult3', name: 'かけざん（2けた×2けた）', desc: '2けた×2けた' },
+        { id: 'decimal1', name: '小数のたしざん・ひきざん', desc: '小数の計算' }
+      ],
+      5: [
+        { id: 'decimal2', name: '小数のかけざん', desc: '小数×整数' },
+        { id: 'decimal3', name: '小数のわりざん', desc: '小数÷整数' },
+        { id: 'frac1', name: '分数のたしざん・ひきざん', desc: '同じ分母の分数' }
+      ],
+      6: [
+        { id: 'frac2', name: '分数のたしざん（通分）', desc: 'ちがう分母の分数' },
+        { id: 'frac3', name: '分数のかけざん', desc: '分数×分数' },
+        { id: 'frac4', name: '分数のわりざん', desc: '分数÷分数' }
+      ]
+    };
+
+    let currentGrade = 1;
+    let currentType = '';
+    let currentQuestion = 0;
+    let correctAnswers = 0;
+    let totalQuestions = 10;
+    let currentAnswer = null;
+    let isFractionAnswer = false;
+
+    // 学年選択
+    function selectGrade(grade) {
+      currentGrade = grade;
+      document.getElementById('gradeSelect').style.display = 'none';
+      document.getElementById('typeSelect').style.display = 'block';
+
+      const gradeNames = ['', '1ねんせい', '2年生', '3年生', '4年生', '5年生', '6年生'];
+      document.getElementById('gradeTitle').textContent = gradeNames[grade] + ' のもんだい';
+
+      const typeButtons = document.getElementById('typeButtons');
+      typeButtons.innerHTML = '';
+
+      problemTypes[grade].forEach(type => {
+        const btn = document.createElement('button');
+        btn.className = 'type-btn';
+        btn.innerHTML = `${type.name}<br><small>${type.desc}</small>`;
+        btn.onclick = () => startQuiz(type.id);
+        typeButtons.appendChild(btn);
+      });
+    }
+
+    // 学年選択に戻る
+    function backToGrade() {
+      document.getElementById('typeSelect').style.display = 'none';
+      document.getElementById('gradeSelect').style.display = 'block';
+    }
+
+    // クイズ開始
+    function startQuiz(type) {
+      currentType = type;
+      currentQuestion = 0;
+      correctAnswers = 0;
+
+      document.getElementById('typeSelect').style.display = 'none';
+      document.getElementById('quizArea').style.display = 'block';
+      document.getElementById('totalQ').textContent = totalQuestions;
+
+      generateQuestion();
+    }
+
+    // 問題生成
+    function generateQuestion() {
+      currentQuestion++;
+      document.getElementById('currentQ').textContent = currentQuestion;
+      document.getElementById('correctCount').textContent = correctAnswers;
+      document.getElementById('feedback').className = 'feedback';
+      document.getElementById('feedback').style.display = 'none';
+      document.getElementById('submitBtn').disabled = false;
+
+      // 入力欄の表示切り替え
+      const normalInput = document.getElementById('normalInput');
+      const fractionInput = document.getElementById('fractionInput');
+
+      isFractionAnswer = currentType.startsWith('frac');
+
+      if (isFractionAnswer) {
+        normalInput.style.display = 'none';
+        fractionInput.style.display = 'block';
+        document.getElementById('numeratorInput').value = '';
+        document.getElementById('denominatorInput').value = '';
+        document.getElementById('numeratorInput').focus();
+      } else {
+        normalInput.style.display = 'block';
+        fractionInput.style.display = 'none';
+        document.getElementById('answerInput').value = '';
+        document.getElementById('answerInput').focus();
+      }
+
+      const questionText = document.getElementById('questionText');
+      let a, b, c, d;
+
+      switch (currentType) {
+        // 1年生
+        case 'add1':
+          a = randInt(1, 9);
+          b = randInt(1, 10 - a);
+          currentAnswer = a + b;
+          questionText.innerHTML = `${a} + ${b} = ?`;
+          questionText.className = 'question-text';
+          break;
+
+        case 'sub1':
+          a = randInt(2, 10);
+          b = randInt(1, a - 1);
+          currentAnswer = a - b;
+          questionText.innerHTML = `${a} - ${b} = ?`;
+          questionText.className = 'question-text';
+          break;
+
+        case 'add2':
+          a = randInt(5, 9);
+          b = randInt(10 - a + 1, 9);
+          currentAnswer = a + b;
+          questionText.innerHTML = `${a} + ${b} = ?`;
+          questionText.className = 'question-text';
+          break;
+
+        case 'sub2':
+          a = randInt(11, 18);
+          b = randInt(a - 9, 9);
+          currentAnswer = a - b;
+          questionText.innerHTML = `${a} - ${b} = ?`;
+          questionText.className = 'question-text';
+          break;
+
+        // 2年生
+        case 'mult':
+          a = randInt(1, 9);
+          b = randInt(1, 9);
+          currentAnswer = a * b;
+          questionText.innerHTML = `${a} × ${b} = ?`;
+          questionText.className = 'question-text';
+          break;
+
+        case 'add3':
+          a = randInt(10, 99);
+          b = randInt(10, 99);
+          currentAnswer = a + b;
+          questionText.innerHTML = `${a} + ${b} = ?`;
+          questionText.className = 'question-text';
+          break;
+
+        case 'sub3':
+          a = randInt(20, 99);
+          b = randInt(10, a - 1);
+          currentAnswer = a - b;
+          questionText.innerHTML = `${a} - ${b} = ?`;
+          questionText.className = 'question-text';
+          break;
+
+        // 3年生
+        case 'div1':
+          b = randInt(2, 9);
+          c = randInt(1, 9);
+          a = b * c;
+          currentAnswer = c;
+          questionText.innerHTML = `${a} ÷ ${b} = ?`;
+          questionText.className = 'question-text';
+          break;
+
+        case 'mult2':
+          a = randInt(10, 99);
+          b = randInt(2, 9);
+          currentAnswer = a * b;
+          questionText.innerHTML = `${a} × ${b} = ?`;
+          questionText.className = 'question-text';
+          break;
+
+        case 'add4':
+          a = randInt(100, 999);
+          b = randInt(100, 999);
+          currentAnswer = a + b;
+          questionText.innerHTML = `${a} + ${b} = ?`;
+          questionText.className = 'question-text';
+          break;
+
+        // 4年生
+        case 'div2':
+          b = randInt(2, 9);
+          c = randInt(10, 99);
+          a = b * c;
+          currentAnswer = c;
+          questionText.innerHTML = `${a} ÷ ${b} = ?`;
+          questionText.className = 'question-text';
+          break;
+
+        case 'mult3':
+          a = randInt(10, 99);
+          b = randInt(10, 99);
+          currentAnswer = a * b;
+          questionText.innerHTML = `${a} × ${b} = ?`;
+          questionText.className = 'question-text';
+          break;
+
+        case 'decimal1':
+          a = (randInt(10, 99) / 10).toFixed(1);
+          b = (randInt(10, 99) / 10).toFixed(1);
+          if (Math.random() < 0.5) {
+            currentAnswer = (parseFloat(a) + parseFloat(b)).toFixed(1);
+            questionText.innerHTML = `${a} + ${b} = ?`;
+          } else {
+            if (parseFloat(a) < parseFloat(b)) [a, b] = [b, a];
+            currentAnswer = (parseFloat(a) - parseFloat(b)).toFixed(1);
+            questionText.innerHTML = `${a} - ${b} = ?`;
+          }
+          questionText.className = 'question-text';
+          break;
+
+        // 5年生
+        case 'decimal2':
+          a = (randInt(10, 99) / 10).toFixed(1);
+          b = randInt(2, 9);
+          currentAnswer = (parseFloat(a) * b).toFixed(1);
+          questionText.innerHTML = `${a} × ${b} = ?`;
+          questionText.className = 'question-text';
+          break;
+
+        case 'decimal3':
+          b = randInt(2, 9);
+          c = (randInt(10, 99) / 10).toFixed(1);
+          a = (parseFloat(c) * b).toFixed(1);
+          currentAnswer = c;
+          questionText.innerHTML = `${a} ÷ ${b} = ?`;
+          questionText.className = 'question-text';
+          break;
+
+        case 'frac1':
+          // 同じ分母の分数の足し算・引き算
+          d = randInt(3, 10); // 分母
+          a = randInt(1, d - 2); // 分子1
+          b = randInt(1, d - a - 1); // 分子2
+          if (Math.random() < 0.5) {
+            currentAnswer = { num: a + b, den: d };
+            questionText.innerHTML = `${createFractionHTML(a, d)} + ${createFractionHTML(b, d)} = ?`;
+          } else {
+            if (a < b) [a, b] = [b, a];
+            currentAnswer = { num: a - b, den: d };
+            questionText.innerHTML = `${createFractionHTML(a, d)} - ${createFractionHTML(b, d)} = ?`;
+          }
+          questionText.className = 'question-text small';
+          break;
+
+        // 6年生
+        case 'frac2':
+          // 異なる分母の分数の足し算
+          const dens = [[2, 4], [3, 6], [2, 6], [3, 9], [4, 8], [2, 3], [3, 4], [2, 5], [3, 5]];
+          const pair = dens[randInt(0, dens.length - 1)];
+          const d1 = pair[0];
+          const d2 = pair[1];
+          a = randInt(1, d1 - 1);
+          b = randInt(1, d2 - 1);
+          const lcd = lcm(d1, d2);
+          const resultNum = a * (lcd / d1) + b * (lcd / d2);
+          const simplified = simplifyFraction(resultNum, lcd);
+          currentAnswer = simplified;
+          questionText.innerHTML = `${createFractionHTML(a, d1)} + ${createFractionHTML(b, d2)} = ?`;
+          questionText.className = 'question-text small';
+          break;
+
+        case 'frac3':
+          // 分数のかけ算
+          a = randInt(1, 5);
+          b = randInt(2, 6);
+          c = randInt(1, 5);
+          d = randInt(2, 6);
+          const multResult = simplifyFraction(a * c, b * d);
+          currentAnswer = multResult;
+          questionText.innerHTML = `${createFractionHTML(a, b)} × ${createFractionHTML(c, d)} = ?`;
+          questionText.className = 'question-text small';
+          break;
+
+        case 'frac4':
+          // 分数のわり算
+          a = randInt(1, 5);
+          b = randInt(2, 6);
+          c = randInt(1, 5);
+          d = randInt(2, 6);
+          const divResult = simplifyFraction(a * d, b * c);
+          currentAnswer = divResult;
+          questionText.innerHTML = `${createFractionHTML(a, b)} ÷ ${createFractionHTML(c, d)} = ?`;
+          questionText.className = 'question-text small';
+          break;
+      }
+    }
+
+    // 分数のHTML生成
+    function createFractionHTML(num, den) {
+      return `<span class="fraction"><span class="fraction-numerator">${num}</span><span class="fraction-denominator">${den}</span></span>`;
+    }
+
+    // 最大公約数
+    function gcd(a, b) {
+      return b === 0 ? a : gcd(b, a % b);
+    }
+
+    // 最小公倍数
+    function lcm(a, b) {
+      return (a * b) / gcd(a, b);
+    }
+
+    // 分数の約分
+    function simplifyFraction(num, den) {
+      const g = gcd(Math.abs(num), Math.abs(den));
+      return { num: num / g, den: den / g };
+    }
+
+    // ランダム整数
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // 答え合わせ
+    function checkAnswer() {
+      let userAnswer;
+      let isCorrect = false;
+
+      if (isFractionAnswer) {
+        const userNum = parseInt(document.getElementById('numeratorInput').value);
+        const userDen = parseInt(document.getElementById('denominatorInput').value);
+
+        if (isNaN(userNum) || isNaN(userDen) || userDen === 0) {
+          alert('分数を正しく入力してください');
+          return;
+        }
+
+        // 約分して比較
+        const userSimplified = simplifyFraction(userNum, userDen);
+        isCorrect = userSimplified.num === currentAnswer.num && userSimplified.den === currentAnswer.den;
+      } else {
+        userAnswer = document.getElementById('answerInput').value;
+
+        if (userAnswer === '') {
+          alert('答えを入力してください');
+          return;
+        }
+
+        // 小数の場合は文字列比較、整数の場合は数値比較
+        if (typeof currentAnswer === 'string') {
+          isCorrect = parseFloat(userAnswer).toFixed(1) === currentAnswer;
+        } else {
+          isCorrect = parseInt(userAnswer) === currentAnswer;
+        }
+      }
+
+      const feedback = document.getElementById('feedback');
+      document.getElementById('submitBtn').disabled = true;
+
+      if (isCorrect) {
+        correctAnswers++;
+        document.getElementById('correctCount').textContent = correctAnswers;
+        feedback.textContent = 'せいかい！ すごいね！';
+        feedback.className = 'feedback correct';
+      } else {
+        if (isFractionAnswer) {
+          feedback.textContent = `ざんねん... こたえは ${currentAnswer.num}/${currentAnswer.den} だよ`;
+        } else {
+          feedback.textContent = `ざんねん... こたえは ${currentAnswer} だよ`;
+        }
+        feedback.className = 'feedback incorrect';
+      }
+      feedback.style.display = 'block';
+
+      setTimeout(() => {
+        if (currentQuestion >= totalQuestions) {
+          showResult();
+        } else {
+          generateQuestion();
+        }
+      }, 1500);
+    }
+
+    // 結果表示
+    function showResult() {
+      document.getElementById('quizArea').style.display = 'none';
+      document.getElementById('resultArea').style.display = 'block';
+
+      document.getElementById('finalScore').textContent = correctAnswers;
+      document.getElementById('finalTotal').textContent = totalQuestions;
+
+      const percent = (correctAnswers / totalQuestions) * 100;
+      let stars = '';
+      let message = '';
+
+      if (percent === 100) {
+        stars = '★★★';
+        message = 'かんぺき！ すばらしい！';
+      } else if (percent >= 80) {
+        stars = '★★☆';
+        message = 'とてもよくできました！';
+      } else if (percent >= 60) {
+        stars = '★☆☆';
+        message = 'よくがんばりました！';
+      } else {
+        stars = '☆☆☆';
+        message = 'もういちど がんばろう！';
+      }
+
+      document.getElementById('resultStars').textContent = stars;
+      document.getElementById('resultMessage').textContent = message;
+    }
+
+    // もう一度
+    function retry() {
+      document.getElementById('resultArea').style.display = 'none';
+      startQuiz(currentType);
+    }
+
+    // ホームに戻る
+    function backToHome() {
+      document.getElementById('resultArea').style.display = 'none';
+      document.getElementById('quizArea').style.display = 'none';
+      document.getElementById('gradeSelect').style.display = 'block';
+    }
+
+    // Enterキーで答え合わせ
+    document.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter' && document.getElementById('quizArea').style.display === 'block') {
+        if (!document.getElementById('submitBtn').disabled) {
+          checkAnswer();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
