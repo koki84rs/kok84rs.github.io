@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日本語の文字数カウント</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+      background: linear-gradient(135deg, #f4f7ff 0%, #e9f2ff 100%);
+      min-height: 100vh;
+      padding: 24px;
+      color: #1f2a44;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #52607a;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(31, 42, 68, 0.1);
+    }
+
+    .input-card label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 280px;
+      padding: 14px;
+      border: 2px solid #d7e0f2;
+      border-radius: 12px;
+      font-size: 1rem;
+      resize: vertical;
+      line-height: 1.7;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #5b83ff;
+      box-shadow: 0 0 0 3px rgba(91, 131, 255, 0.15);
+    }
+
+    .helper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      color: #52607a;
+      font-size: 0.95rem;
+    }
+
+    .helper button {
+      background: #f0f4ff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: #3d5ad1;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .helper button:hover {
+      background: #dbe6ff;
+      transform: translateY(-1px);
+    }
+
+    .stats {
+      display: grid;
+      gap: 12px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: 12px;
+      background: #f7f9ff;
+      border: 1px solid #e3e9fb;
+    }
+
+    .stat h3 {
+      font-size: 0.95rem;
+      color: #52607a;
+      margin-bottom: 6px;
+    }
+
+    .stat p {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #1f2a44;
+    }
+
+    .tips {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-left: 4px solid #5b83ff;
+      background: #f5f8ff;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #52607a;
+      line-height: 1.6;
+    }
+
+    .footer {
+      margin-top: 20px;
+      text-align: center;
+      color: #8a97b1;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>日本語の文字数カウント</h1>
+      <p>文章を入力するとリアルタイムで文字数を集計します。</p>
+    </header>
+
+    <div class="layout">
+      <section class="card input-card">
+        <label for="text-input">入力テキスト</label>
+        <textarea id="text-input" placeholder="ここに日本語の文章を入力してください"></textarea>
+        <div class="helper">
+          <span>文字数の基準を選択できます。</span>
+          <button type="button" id="sample-btn">サンプルを入力</button>
+          <button type="button" id="clear-btn">クリア</button>
+        </div>
+      </section>
+
+      <aside class="card">
+        <div class="stats">
+          <div class="stat">
+            <h3>合計文字数（空白含む）</h3>
+            <p id="count-all">0</p>
+          </div>
+          <div class="stat">
+            <h3>空白・改行を除外</h3>
+            <p id="count-no-space">0</p>
+          </div>
+          <div class="stat">
+            <h3>ひらがな</h3>
+            <p id="count-hira">0</p>
+          </div>
+          <div class="stat">
+            <h3>カタカナ</h3>
+            <p id="count-kata">0</p>
+          </div>
+          <div class="stat">
+            <h3>漢字</h3>
+            <p id="count-kanji">0</p>
+          </div>
+        </div>
+        <div class="tips">
+          「空白・改行を除外」は全角・半角スペースと改行を除いた合計です。
+          文字種別カウントは一般的なUnicode範囲を使って算出しています。
+        </div>
+      </aside>
+    </div>
+
+    <div class="footer">© 2025 日本語文字数カウンター</div>
+  </div>
+
+  <script>
+    const input = document.getElementById("text-input");
+    const countAll = document.getElementById("count-all");
+    const countNoSpace = document.getElementById("count-no-space");
+    const countHira = document.getElementById("count-hira");
+    const countKata = document.getElementById("count-kata");
+    const countKanji = document.getElementById("count-kanji");
+    const sampleBtn = document.getElementById("sample-btn");
+    const clearBtn = document.getElementById("clear-btn");
+
+    const sampleText = "今日は良い天気ですね。\n日本語の文字数をカウントしてみましょう！\nひらがな・カタカナ・漢字も集計します。";
+
+    const countCharacters = (text) => Array.from(text);
+
+    const updateCounts = () => {
+      const text = input.value;
+      const chars = countCharacters(text);
+      const noSpaceChars = chars.filter((char) => !/[\s　]/u.test(char));
+
+      const hira = chars.filter((char) => /[\u3040-\u309F]/u.test(char));
+      const kata = chars.filter((char) => /[\u30A0-\u30FF]/u.test(char));
+      const kanji = chars.filter((char) => /[\u4E00-\u9FFF]/u.test(char));
+
+      countAll.textContent = chars.length;
+      countNoSpace.textContent = noSpaceChars.length;
+      countHira.textContent = hira.length;
+      countKata.textContent = kata.length;
+      countKanji.textContent = kanji.length;
+    };
+
+    input.addEventListener("input", updateCounts);
+    sampleBtn.addEventListener("click", () => {
+      input.value = sampleText;
+      updateCounts();
+    });
+    clearBtn.addEventListener("click", () => {
+      input.value = "";
+      updateCounts();
+      input.focus();
+    });
+
+    updateCounts();
+  </script>
+</body>
+</html>
