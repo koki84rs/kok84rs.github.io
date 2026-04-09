@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>やること - 見積・手配リスト</title>
+  <style>
+    body {
+      font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+      background-color: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+      border-bottom: 3px solid #4a90d9;
+      padding-bottom: 10px;
+    }
+    .task-list {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .task-item {
+      background: #fff;
+      border-left: 5px solid #4a90d9;
+      border-radius: 4px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .task-item.mitsu {
+      border-left-color: #e67e22;
+    }
+    .task-item.haibai {
+      border-left-color: #27ae60;
+    }
+    .task-info {
+      flex: 1;
+    }
+    .client-name {
+      font-size: 16px;
+      font-weight: bold;
+      color: #333;
+    }
+    .contact-name {
+      font-size: 14px;
+      color: #666;
+      margin-top: 4px;
+    }
+    .task-type {
+      font-size: 14px;
+      font-weight: bold;
+      padding: 4px 12px;
+      border-radius: 20px;
+      color: #fff;
+    }
+    .task-type.mitsu {
+      background-color: #e67e22;
+    }
+    .task-type.haibai {
+      background-color: #27ae60;
+    }
+    .checkbox {
+      margin-right: 16px;
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="task-list">
+    <h1>やること</h1>
+
+    <div class="task-item mitsu">
+      <input type="checkbox" class="checkbox">
+      <div class="task-info">
+        <div class="client-name">共同印刷西日本</div>
+        <div class="contact-name">安達さん</div>
+      </div>
+      <span class="task-type mitsu">見積</span>
+    </div>
+
+    <div class="task-item haibai">
+      <input type="checkbox" class="checkbox">
+      <div class="task-info">
+        <div class="client-name">京都府歯科医師会</div>
+      </div>
+      <span class="task-type haibai">手配</span>
+    </div>
+
+    <div class="task-item mitsu">
+      <input type="checkbox" class="checkbox">
+      <div class="task-info">
+        <div class="client-name">ウィズクリエイト</div>
+        <div class="contact-name">小北さん</div>
+      </div>
+      <span class="task-type mitsu">見積</span>
+    </div>
+
+    <div class="task-item haibai">
+      <input type="checkbox" class="checkbox">
+      <div class="task-info">
+        <div class="client-name">京都市</div>
+        <div class="contact-name">石原さん</div>
+      </div>
+      <span class="task-type haibai">手配</span>
+    </div>
+
+  </div>
+</body>
+</html>
